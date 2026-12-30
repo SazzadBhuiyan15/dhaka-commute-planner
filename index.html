@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Estimate commute cost and travel time across Dhaka by bus, metro, CNG, ride-share and rickshaw.">
+  <title>Dhaka Commute Planner</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <p class="eyebrow">Dhaka, Bangladesh</p>
+      <h1>Dhaka Commute Planner</h1>
+      <p class="lede">Compare cost and travel time across the city. Pick a route, set the traffic, and see which way of getting there suits your day and your budget.</p>
+      <div class="hero-stats" aria-label="Planner summary">
+        <span><strong id="areaCount">19</strong> areas</span>
+        <span><strong>6</strong> transport modes</span>
+        <span><strong>3</strong> traffic levels</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel planner" aria-labelledby="plannerHeading">
+      <h2 id="plannerHeading">Plan a trip</h2>
+
+      <div class="route-grid">
+        <div class="field">
+          <label for="origin">From</label>
+          <select id="origin"></select>
+        </div>
+
+        <button id="swapBtn" class="swap" type="button" title="Swap origin and destination" aria-label="Swap origin and destination">&#8646;</button>
+
+        <div class="field">
+          <label for="destination">To</label>
+          <select id="destination"></select>
+        </div>
+      </div>
+
+      <fieldset class="traffic">
+        <legend>Traffic level</legend>
+        <div class="segmented" role="radiogroup" aria-label="Traffic level">
+          <label><input type="radio" name="traffic" value="light"><span>Light</span></label>
+          <label><input type="radio" name="traffic" value="moderate" checked><span>Moderate</span></label>
+          <label><input type="radio" name="traffic" value="heavy"><span>Heavy</span></label>
+        </div>
+        <p class="hint" id="trafficHint">Typical weekday flow. Metro time stays steady because it runs above the traffic.</p>
+      </fieldset>
+
+      <div class="monthly-grid">
+        <div class="field">
+          <label for="tripsPerDay">Trips per day</label>
+          <input id="tripsPerDay" type="number" min="1" max="10" step="1" value="2">
+        </div>
+        <div class="field">
+          <label for="daysPerMonth">Days per month</label>
+          <input id="daysPerMonth" type="number" min="1" max="31" step="1" value="22">
+        </div>
+        <div class="field">
+          <label for="sortBy">Sort modes by</label>
+          <select id="sortBy">
+            <option value="cost" selected>Lowest cost</option>
+            <option value="time">Fastest time</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="saveFavouriteBtn" class="btn btn-primary" type="button">Save as favourite</button>
+        <p id="saveMessage" class="save-message" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="panel summary" aria-labelledby="summaryHeading">
+      <h2 id="summaryHeading">Route summary</h2>
+      <div id="routeSummary" class="route-summary"></div>
+      <div class="verdicts">
+        <article class="verdict">
+          <p class="verdict-label">Cheapest</p>
+          <p class="verdict-value" id="cheapestVerdict">-</p>
+        </article>
+        <article class="verdict">
+          <p class="verdict-label">Fastest</p>
+          <p class="verdict-value" id="fastestVerdict">-</p>
+        </article>
+        <article class="verdict">
+          <p class="verdict-label">Monthly range</p>
+          <p class="verdict-value" id="monthlyVerdict">-</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="results" aria-labelledby="resultsHeading">
+      <div class="results-head">
+        <h2 id="resultsHeading">Compare transport modes</h2>
+        <p>Estimates include a short waiting and access allowance. Fares are rounded to the nearest taka.</p>
+      </div>
+      <div id="modeCards" class="mode-grid"></div>
+
+      <div class="panel table-wrap">
+        <h3>Side by side</h3>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Mode</th>
+                <th scope="col">Fare</th>
+                <th scope="col">Time</th>
+                <th scope="col">Monthly cost</th>
+                <th scope="col">Monthly travel time</th>
+                <th scope="col">Notes</th>
+              </tr>
+            </thead>
+            <tbody id="modeTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel favourites" aria-labelledby="favouritesHeading">
+      <div class="favourites-head">
+        <h2 id="favouritesHeading">Favourite trips</h2>
+        <button id="clearFavouritesBtn" class="btn btn-ghost" type="button">Clear all</button>
+      </div>
+      <p class="hint">Saved in this browser with localStorage. Nothing leaves your device.</p>
+      <ul id="favouriteList" class="favourite-list"></ul>
+      <p id="emptyFavourites" class="empty">No favourites yet. Plan a route above and save it for quick access.</p>
+    </section>
+
+    <section class="panel notes" aria-labelledby="notesHeading">
+      <h2 id="notesHeading">How the estimate works</h2>
+      <ul>
+        <li>Straight line distance between area centres is calculated with the haversine formula, then multiplied by a road factor of 1.35 to approximate real road distance.</li>
+        <li>Each mode has its own fare structure, average speed at each traffic level, and waiting allowance.</li>
+        <li>Metro is only shown as available when both areas are near the MRT Line 6 corridor. Rickshaw is only offered for short trips up to about 3.5 km by road.</li>
+        <li>Monthly cost equals fare multiplied by trips per day and days per month. Change those values to match your routine.</li>
+      </ul>
+      <p class="disclaimer">All figures are approximate planning estimates only. Actual fares, routes, availability and travel times vary with traffic, weather, surge pricing, diversions and the exact pickup and drop-off points.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Dhaka Commute Planner. Built with plain HTML, CSS and JavaScript.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
